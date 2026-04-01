@@ -1,0 +1,32 @@
+{
+    "author": "SableCraft",
+    "dependencies": {
+        "@moddable/pebbleproxy": "^0.1.7"
+    },
+    "keywords": [
+        "pebble-app"
+    ],
+    "name": "imperial-time",
+    "pebble": {
+        "capabilities": [
+            "location"
+        ],
+        "displayName": "Fuzzy Imperial Time",
+        "enableMultiJS": true,
+        "messageKeys": [],
+        "projectType": "moddable",
+        "resources": {
+            "media": []
+        },
+        "sdkVersion": "3",
+        "targetPlatforms": [
+            "emery",
+            "gabbro"
+        ],
+        "uuid": "dd0e27dd-cc8a-48d4-9411-d3d07e4fba74",
+        "watchapp": {
+            "watchface": true
+        }
+    },
+    "version": "1.0.0"
+}
