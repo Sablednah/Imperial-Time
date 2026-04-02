@@ -26,6 +26,14 @@ const green = render.makeColor(0, 170, 0);
 const yellow = render.makeColor(255, 170, 0);
 const red = render.makeColor(255, 0, 0);
 
+// Colors
+const handHour = render.makeColor(0, 0, 160);
+const handMinute = render.makeColor(0, 0, 200);
+
+const handHour2 = render.makeColor(100, 100, 160);
+const handMinute2 = render.makeColor(100, 100, 200);
+
+
 // Day and month names
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -164,10 +172,42 @@ function drawScreen(event) {
 	  console.log(fuzzy1);
 	  console.log(fuzzy2);
 	  console.log(exact);    
+	  console.log(mydate);    
     
     render.begin();
     render.fillRectangle(black, 0, 0, render.width, render.height);
 
+	  // Determine the width and height of the display
+	  var w = render.width;
+	  var h = render.height;
+
+	//  drawEagle(ctx);
+	  
+	  // Determine the center point of the display
+	  // and the max size of watch hands
+	  var cx = w / 2;
+	  var cy = h / 2;
+
+	  // -20 so we're inset 10px on each side
+	  var maxLength = (Math.min(w, h) - 20) / 2;
+
+	  // Calculate the minute hand angle
+	  var minuteFraction = (now.getMinutes()) / 60;
+	  var minuteAngle = fractionToRadian(minuteFraction);
+
+	  // Draw the minute hand
+	  drawHand( cx, cy, minuteAngle, maxLength, handMinute2,6);
+	  drawHand( cx, cy, minuteAngle, maxLength, handMinute,2);
+
+	  // Calculate the hour hand angle
+	  var hourFraction = (now.getHours() % 12 + minuteFraction) / 12;
+	  var hourAngle = fractionToRadian(hourFraction);
+
+	  // Draw the hour hand
+	  drawHand( cx, cy, hourAngle, maxLength * 0.5, handHour2,8);
+	  drawHand( cx, cy, hourAngle, maxLength * 0.5, handHour,4);
+	  	
+	
     // Draw battery bar at top
     drawBatteryBar();
 
@@ -183,7 +223,7 @@ function drawScreen(event) {
     // Format time as HH:MM
     const hours = String(now.getHours()).padStart(2, "0");
     const minutes = String(now.getMinutes()).padStart(2, "0");
-    const timeStr = `${hours}:${minutes}`;
+    const timeStr = exact; // `${hours}:${minutes}`;
 //    const timeStr = fuzzy1;
 
     // Draw time centered
@@ -205,7 +245,7 @@ function drawScreen(event) {
     // Format date as "Mon Jan 01"
     const dayName = DAYS[now.getDay()];
     const monthName = MONTHS[now.getMonth()];
-    const dateStr = `${dayName} ${monthName} ${String(now.getDate()).padStart(2, "0")}`;
+    const dateStr = mydate; //`${dayName} ${monthName} ${String(now.getDate()).padStart(2, "0")}`;
 
     // Draw date centered below time
     width = render.getTextWidth(dateStr, dateFont);
@@ -281,6 +321,7 @@ console.log(imp);
 				minuteNames["10"]	= 'ten';
 				minuteNames["15"]	= 'quarter';
 				minuteNames["20"]	= 'twenty';
+				minuteNames["25"]	= 'twentyfive';		
 				minuteNames["30"]	= 'half';
 				
 				const prefixes		= new Array();
@@ -345,7 +386,9 @@ console.log("------");
       
 				if(hours >= 12) {
 					hours			= hours - 12;
-					exactHours		= exactHours - 12;
+					if(hours > 12) {
+						exactHours		= exactHours - 12;
+					}
 					meridian		= 'pm';
 				}
 console.log("------");
@@ -363,7 +406,7 @@ console.log("------");
       
 				if (minutes < 4) {
 					minuteName = "";
-					suffix = d.suffixes.sharp;
+					suffix = suffixes.sharp;
 					prefix = "";
 				} else if (minutes < 8) {
 					minuteName = minuteNames['5'];
@@ -371,8 +414,10 @@ console.log("------");
 					minuteName = minuteNames['10'];
 				} else if ( minutes < 18 ) {
 					minuteName = minuteNames['15'];
-				} else if ( minutes < 27 ) {
+				} else if ( minutes < 23 ) {
 					minuteName = minuteNames['20'];
+				} else if ( minutes < 27 ) {
+					minuteName = minuteNames['25'];
 				} else {
 					minuteName = minuteNames['30'];
 				}
@@ -455,6 +500,31 @@ console.log("------");
 	  return n.length >= width ? n : new Array(width - n.length + 1).join(z) + n;
 	}
 
+	function fractionToRadian(fraction) {
+	  return fraction * 2 * Math.PI;
+	}
+
+	function drawHand( cx, cy, angle, length, color, thick) {
+	  // Find the end points
+	  var x2 = cx + Math.sin(angle) * length;
+	  var y2 = cy - Math.cos(angle) * length;
+
+	  render.drawLine(cx, cy, x2, y2, color, thick);
+	  // Configure how we want to draw the hand
+//	  ctx.lineWidth = 8;
+//	  ctx.strokeStyle = color;
+
+	  // Begin drawing
+//	  ctx.beginPath();
+
+	  // Move to the center point, then draw the line
+//	  ctx.moveTo(cx, cy);
+//	  ctx.lineTo(x2, y2);
+
+	  // Stroke the line (output to display)
+//	  ctx.stroke();
+	  
+	}
 
 // Update every minute (fires immediately when registered)
 watch.addEventListener("minutechange", drawScreen);
